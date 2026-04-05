@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { createClient } from "@/utils/supabase/server"
+import { UserProvider } from "@/components/providers/UserProvider"
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -17,17 +19,24 @@ export const metadata: Metadata = {
   description: "Une application de fiches de révision intelligente pour les étudiants, utilisant l'IA pour extraire le contenu des images et générer des quiz personnalisés.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+
   return (
     <html
-      lang="en"
+      lang="fr"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <UserProvider initialUser={user}>
+          {children}
+        </UserProvider>
+      </body>
     </html>
   );
 }

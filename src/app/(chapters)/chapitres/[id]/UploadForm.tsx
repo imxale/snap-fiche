@@ -5,6 +5,7 @@ import { createClient } from '@/utils/supabase/client'
 import { useRouter } from 'next/navigation'
 
 export default function UploadForm({ chapterId, userId }: { chapterId: string, userId: string }) {
+  const supabase = createClient()
   const [isUploading, setIsUploading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   
@@ -12,7 +13,6 @@ export default function UploadForm({ chapterId, userId }: { chapterId: string, u
   const fileInputRef = useRef<HTMLInputElement>(null)
   
   const router = useRouter()
-  const supabase = createClient()
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -63,8 +63,8 @@ export default function UploadForm({ chapterId, userId }: { chapterId: string, u
   return (
     <div className="flex flex-col gap-3">
       <input 
-        type="file" 
-        accept="image/*"
+        type="file"
+        accept="image/*,application/pdf"
         ref={fileInputRef} // 3. On attache la référence à l'input
         onChange={handleUpload}
         disabled={isUploading}

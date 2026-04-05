@@ -1,4 +1,4 @@
-import { createClient } from '@/utils/supabase/server'
+import { getAuth } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import UploadForm from './UploadForm'
@@ -12,10 +12,7 @@ export default async function ChapterPage({
   params: Promise<{ id: string }> 
 }) {
   const { id } = await params
-  const supabase = await createClient()
-
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) redirect('/connexion')
+  const { supabase, user } = await getAuth()
 
   // Récupération du chapitre
   const { data: chapter } = await supabase

@@ -1,4 +1,4 @@
-import { createClient } from '@/utils/supabase/server'
+import { getAuth } from '@/utils/supabase/server'
 import { GoogleGenerativeAI } from '@google/generative-ai'
 import { NextResponse } from 'next/server'
 
@@ -7,9 +7,8 @@ const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
 export async function POST(request: Request) {
   try {
     const { flashcardId } = await request.json()
-    const supabase = await createClient()
+    const { supabase, user } = await getAuth()
 
-    const { data: { user } } = await supabase.auth.getUser()
     if (!user) return NextResponse.json({ error: "Non autorisé" }, { status: 401 })
 
     // 1. Récupération de l'image ET du contexte de la matière liée

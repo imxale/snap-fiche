@@ -3,11 +3,6 @@ name: Deploy Database Migrations
 on:
   push:
     branches:
-      - main # Se lance à chaque push sur main
-    paths:
-      - 'supabase/migrations/**' # Uniquement si le dossier migrations change
-  pull_request:
-    branches:
       - main
     paths:
       - 'supabase/migrations/**'
@@ -20,14 +15,28 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v3
 
+      # 1. On attend que Vercel confirme que le déploiement est "READY"
+      - name: Wait for Vercel Deployment
+        uses: unly/vercel-action-wait-for-deployment@v2
+        id: wait-for-vercel
+        with:
+          token: ${{ secrets.VERCEL_TOKEN }}
+          # Remplace par l'URL de ton projet (ex: snapfiche.vercel.app)
+          # L'action trouvera automatiquement le dernier déploiement associé
+          domain: snap-fiche.vercel.app 
+
+      # 2. Installation du CLI Supabase (seulement si Vercel est OK)
       - name: Setup Supabase CLI
+        if: steps.wait-for-vercel.outcome == 'success'
         uses: supabase/setup-cli@v1
         with:
           version: latest
 
+      # 3. Exécution de la migration
       - name: Deploy migrations
+        if: steps.wait-for-vercel.outcome == 'success'
         run: supabase db push
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }} # Mot de passe de ta DB Supabase
-          project-id: ${{ secrets.SUPABASE_PROJECT_ID }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}

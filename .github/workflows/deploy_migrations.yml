@@ -1,0 +1,28 @@
+name: Deploy Database Migrations
+
+on:
+  push:
+    branches:
+      - main # Se lance à chaque push sur main
+    paths:
+      - 'supabase/migrations/**' # Uniquement si le dossier migrations change
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Deploy migrations
+        run: supabase db push
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }} # Mot de passe de ta DB Supabase
+          project-id: ${{ secrets.SUPABASE_PROJECT_ID }}

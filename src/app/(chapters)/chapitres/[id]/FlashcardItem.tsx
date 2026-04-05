@@ -156,18 +156,26 @@ export default function FlashcardItem({ fiche }: { fiche: any }) {
             </button>
           )}
           <button onClick={toggleImage} className={`text-xs font-medium px-3 py-2 rounded-md transition-colors ${showImage ? 'bg-zinc-800 text-white' : 'bg-zinc-100 text-zinc-800 hover:bg-zinc-200'}`}>
-            {showImage ? "Masquer photo" : "🖼️ Voir photo"}
+            {showImage ? "Masquer la fiche" : "🖼️ Voir la fiche"}
           </button>
         </div>
 
         {showImage && imageUrl && (
           <div className="mb-3 rounded-md overflow-hidden border border-zinc-200 bg-zinc-50 group relative">
-            <img 
-              src={imageUrl} 
-              alt="Fiche originale" 
-              className="w-full h-auto max-h-60 object-contain cursor-zoom-in"
-              onClick={() => setIsLightboxOpen(true)}
-            />
+            {fiche.image_path.endsWith('.pdf') ? (
+              <iframe
+                src={imageUrl} 
+                title="Fiche PDF"
+                className="w-full h-96 object-contain"
+              />
+            ) : (
+              <img 
+                src={imageUrl} 
+                alt="Fiche originale" 
+                className="w-full h-auto max-h-60 object-contain cursor-zoom-in"
+                onClick={() => setIsLightboxOpen(true)}
+              />
+            )}
           </div>
         )}
 
@@ -224,12 +232,21 @@ export default function FlashcardItem({ fiche }: { fiche: any }) {
           onClick={() => setIsLightboxOpen(false)}
         >
           <button className="absolute top-6 right-6 text-white text-4xl font-light p-4 leading-none">&times;</button>
-          <img 
-            src={imageUrl} 
-            alt="Plein écran" 
-            className="max-w-full max-h-full object-contain shadow-2xl rounded"
-            onClick={(e) => e.stopPropagation()}
-          />
+          {fiche.image_path.endsWith('.pdf') ? (
+            <iframe
+              src={imageUrl} 
+              title="Fiche PDF"
+              className="w-full h-full max-w-4xl max-h-screen object-contain shadow-2xl rounded"
+              onClick={(e) => e.stopPropagation()}
+            />
+          ) : (
+            <img
+              src={imageUrl} 
+              alt="Plein écran" 
+              className="max-w-full max-h-full object-contain shadow-2xl rounded"
+              onClick={(e) => e.stopPropagation()}
+            />
+          )}
         </div>
       )}
     </>

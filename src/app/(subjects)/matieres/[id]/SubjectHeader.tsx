@@ -6,6 +6,7 @@ import { createClient } from '@/utils/supabase/client'
 import Link from 'next/link'
 
 export default function SubjectHeader({ subject }: { subject: any }) {
+  const supabase = createClient()
   const [isEditing, setIsEditing] = useState(false)
   const [name, setName] = useState(subject.name)
   const [context, setContext] = useState(subject.context || '')
@@ -13,7 +14,6 @@ export default function SubjectHeader({ subject }: { subject: any }) {
   const [isDeleting, setIsDeleting] = useState(false)
   
   const router = useRouter()
-  const supabase = createClient()
 
   // 1. Action : Sauvegarder l'édition
   const handleSave = async () => {

@@ -6,6 +6,11 @@ on:
       - main # Se lance à chaque push sur main
     paths:
       - 'supabase/migrations/**' # Uniquement si le dossier migrations change
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'supabase/migrations/**'
 
 jobs:
   deploy:

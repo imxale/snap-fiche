@@ -1,4 +1,4 @@
-import { createClient } from '@/utils/supabase/server'
+import { getAuth } from '@/utils/supabase/server'
 import { GoogleGenerativeAI } from '@google/generative-ai'
 import { NextResponse } from 'next/server'
 
@@ -8,9 +8,8 @@ export async function POST(request: Request) {
   try {
     // On récupère les nouveaux paramètres (avec des valeurs par défaut au cas où)
     const { chapterId, questionCount = 10, includeTrueFalse = false } = await request.json()
-    const supabase = await createClient()
+    const { supabase, user } = await getAuth()
 
-    const { data: { user } } = await supabase.auth.getUser()
     if (!user) return NextResponse.json({ error: "Non autorisé" }, { status: 401 })
 
     // 1. Récupérer le contexte de la matière liée à ce chapitre

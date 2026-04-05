@@ -1,4 +1,4 @@
-import { createClient } from '@/utils/supabase/server'
+import { getAuth } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
 import QuizPlayer from './QuizPlayer'
 
@@ -8,10 +8,7 @@ export default async function QuizPage({
   params: Promise<{ id: string, quizId: string }> 
 }) {
   const { id, quizId } = await params
-  const supabase = await createClient()
-
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) redirect('/connexion')
+  const { supabase, user } = await getAuth()
 
   // Récupération du quiz spécifique
   const { data: quiz } = await supabase

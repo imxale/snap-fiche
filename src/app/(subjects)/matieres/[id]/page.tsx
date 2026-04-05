@@ -1,4 +1,4 @@
-import { createClient } from '@/utils/supabase/server'
+import { getAuth } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import Link from 'next/link'
@@ -10,11 +10,7 @@ export default async function SubjectPage({
   params: Promise<{ id: string }> 
 }) {
   const { id } = await params
-  const supabase = await createClient()
-
-  // 1. Vérification de la session
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) redirect('/connexion')
+  const { supabase, user } = await getAuth()
 
   // 2. Récupération de la matière (pour le titre) et vérification de propriété
   const { data: subject } = await supabase
@@ -40,11 +36,9 @@ export default async function SubjectPage({
     const title = formData.get('title') as string
     if (!title) return
 
-    const supabaseServer = await createClient()
-    const { data: { user } } = await supabaseServer.auth.getUser()
     
     if (user) {
-      await supabaseServer.from('chapters').insert({ 
+      await supabase.from('chapters').insert({ 
         title, 
         subject_id: id,
         user_id: user.id 

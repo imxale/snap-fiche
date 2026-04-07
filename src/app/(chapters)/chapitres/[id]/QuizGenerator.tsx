@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { generateQuiz } from '@/actions/quizzes.actions'
 
 export default function QuizGenerator({ 
   chapterId, 
@@ -45,22 +46,7 @@ export default function QuizGenerator({
     setError(null)
     
     try {
-      const response = await fetch('/api/quiz', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ 
-          chapterId, 
-          questionCount: finalCount, 
-          includeTrueFalse 
-        }),
-      })
-
-      if (!response.ok) {
-        const errorData = await response.json()
-        throw new Error(errorData.error || "La génération a échoué")
-      }
-      
-      router.refresh()
+      await generateQuiz(chapterId, finalCount, includeTrueFalse)
     } catch (err: any) {
       setError(err.message)
     } finally {

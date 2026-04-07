@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:push:dev": "pnpm exec supabase link --project-ref bdeodnfwurgkcbsezwvn && supabase db push",
+    "db:push:prod": "pnpm exec supabase link --project-ref fykbqpzyphzhcydrxbox && supabase db push"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",

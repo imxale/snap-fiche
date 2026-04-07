@@ -1,51 +1,26 @@
 import { getAuth } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
-import { revalidatePath } from 'next/cache'
 import Link from 'next/link'
 import SubjectHeader from './SubjectHeader'
+import { addChapter } from '@/actions/subjects.actions'
+import { getSubject } from '@/queries/subjects.queries'
+import { getChaptersBySubjectId } from '@/queries/chapters.queries'
 
 export default async function SubjectPage({ 
-  params 
-}: { 
-  params: Promise<{ id: string }> 
+  params
+}: {
+  params: Promise<{ id: string }>
 }) {
   const { id } = await params
-  const { supabase, user } = await getAuth()
 
-  // 2. Récupération de la matière (pour le titre) et vérification de propriété
-  const { data: subject } = await supabase
-    .from('subjects')
-    .select('*')
-    .eq('id', id)
-    .eq('user_id', user.id)
-    .single()
+  const addChapterWithId = addChapter.bind(null, id)
 
-  if (!subject) redirect('/') // Redirige si la matière n'existe pas ou n'est pas à elle
+  const subject = await getSubject(id)
+
+  if (!subject) redirect('/')
 
   // 3. Récupération des chapitres liés
-  const { data: chapters } = await supabase
-    .from('chapters')
-    .select('*')
-    .eq('subject_id', id)
-    .eq('user_id', user.id)
-    .order('created_at', { ascending: false })
-
-  // 4. Server Action : Ajouter un chapitre
-  const addChapter = async (formData: FormData) => {
-    'use server'
-    const title = formData.get('title') as string
-    if (!title) return
-
-    
-    if (user) {
-      await supabase.from('chapters').insert({ 
-        title, 
-        subject_id: id,
-        user_id: user.id 
-      })
-      revalidatePath(`/matieres/${id}`)
-    }
-  }
+  const chapters = await getChaptersBySubjectId(id)
 
   return (
     <div className="mx-auto w-full max-w-4xl p-8">
@@ -53,7 +28,7 @@ export default async function SubjectPage({
 
       <section className="mb-12 rounded-xl border border-zinc-200 bg-white p-6 shadow-sm">
         <h2 className="mb-4 text-lg font-semibold text-zinc-900">Nouveau chapitre de révision</h2>
-        <form action={addChapter} className="flex gap-4">
+        <form action={addChapterWithId} className="flex gap-4">
           <input 
             type="text" 
             name="title" 

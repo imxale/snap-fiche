@@ -1,48 +1,16 @@
 import { getAuth } from '@/utils/supabase/server'
-import { redirect } from 'next/navigation'
-import { revalidatePath } from 'next/cache'
 import Link from 'next/link'
 import ProfileForm from './ProfileForm'
+import { getProfile } from '@/queries/profile.queries'
+import { getFlashcardsCountByUserId } from '@/queries/flashcards.queries'
+import { getSubjectsCountByUserId } from '@/queries/subjects.queries'
+import { updateProfile } from '@/actions/profile.actions'
 
 export default async function ProfilePage() {
-  const { supabase, user } = await getAuth()
-
-  // Récupération des infos du profil et quelques stats rapides
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('id', user.id)
-    .single()
-
-  const { count: subjectsCount } = await supabase
-    .from('subjects')
-    .select('*', { count: 'exact', head: true })
-    .eq('user_id', user.id)
-
-  const { count: flashcardsCount } = await supabase
-    .from('flashcards')
-    .select('*', { count: 'exact', head: true })
-    .eq('user_id', user.id)
-
-  // ACTION : Mise à jour du profil
-  const updateProfile = async (formData: FormData) => {
-    'use server'
-    const first_name = (formData.get('first_name') as string)?.charAt(0).toUpperCase() + (formData.get('first_name') as string)?.slice(1).toLowerCase()
-    const last_name = (formData.get('last_name') as string)?.toUpperCase()
-    const username = formData.get('username') as string
-
-    if (user) {
-      await supabase.from('profiles').update({
-        first_name,
-        last_name,
-        username,
-        updated_at: new Date().toISOString(),
-      }).eq('id', user.id)
-      
-      revalidatePath('/profil')
-      revalidatePath('/')
-    }
-  }
+  const { user } = await getAuth()
+  const profile = await getProfile(user.id)
+  const subjectsCount = await getSubjectsCountByUserId(user.id)
+  const flashcardsCount = await getFlashcardsCountByUserId(user.id)
 
   return (
     <div className="mx-auto w-full max-w-4xl p-8">

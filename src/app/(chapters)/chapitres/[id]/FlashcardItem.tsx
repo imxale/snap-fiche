@@ -3,12 +3,13 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client'
+// 1. On importe la Server Action
+import { extractFlashcardText } from '@/actions/flashcards.actions'
 
 export default function FlashcardItem({ fiche }: { fiche: any }) {
   const router = useRouter()
   const supabase = createClient()
 
-  // États (inchangés)
   const [isExtracting, setIsExtracting] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
@@ -29,23 +30,20 @@ export default function FlashcardItem({ fiche }: { fiche: any }) {
     setIsExtracting(true)
     setError(null)
     try {
-      const response = await fetch('/api/ocr', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ flashcardId: fiche.id }),
-      })
-      if (!response.ok) {
-        const errorData = await response.json()
-        throw new Error(errorData.error || "L'extraction a échoué")
-      }
-      router.refresh()
+      // 2. On appelle directement la fonction serveur comme une fonction classique
+      await extractFlashcardText(fiche.id)
+      
+      // Note : pas besoin de router.refresh() ici car ton action serveur 
+      // utilise déjà revalidatePath() qui met à jour l'UI automatiquement.
     } catch (err: any) {
+      // L'erreur lancée dans l'action (ex: throw new Error("Fiche introuvable")) sera attrapée ici
       setError(err.message)
     } finally {
       setIsExtracting(false)
     }
   }
 
+  // ATTENTION : Ces deux fonctions devraient idéalement devenir des Server Actions à l'avenir
   const handleSaveText = async () => {
     setIsSaving(true)
     setError(null)
@@ -65,6 +63,7 @@ export default function FlashcardItem({ fiche }: { fiche: any }) {
   }
 
   const toggleImage = async () => {
+    // ... (inchangé)
     if (showImage) {
       setShowImage(false)
       return
@@ -84,7 +83,6 @@ export default function FlashcardItem({ fiche }: { fiche: any }) {
     }
   }
 
-  // --- LOGIQUE DE SUPPRESSION AVEC NETTOYAGE DES QUIZ ---
   const handleDelete = async () => {
     if (!window.confirm("Es-tu sûr de vouloir supprimer cette fiche ?")) return
     setIsDeleting(true)
@@ -207,7 +205,7 @@ export default function FlashcardItem({ fiche }: { fiche: any }) {
             <div className={`text-xs leading-relaxed text-zinc-700 bg-zinc-50 p-3 rounded-lg whitespace-pre-wrap break-words border border-zinc-100 transition-all duration-300 ${
                 !isTextExpanded && fiche.extracted_text && fiche.extracted_text.length > 300 
                 ? 'max-h-32 overflow-hidden line-clamp-6' 
-                : 'max-h-[2000px]'
+                : 'max-h-full'
             }`}>
               {fiche.extracted_text ? fiche.extracted_text : "Aucun texte extrait."}
               {!isTextExpanded && fiche.extracted_text && fiche.extracted_text.length > 300 && (

@@ -67,7 +67,7 @@ export default async function HomePage() {
           </Link>
           
           <form action={signOutAction}>
-            <button className="text-sm font-medium text-zinc-500 hover:text-red-600 transition-colors">
+            <button className="text-sm cursor-pointer font-medium text-zinc-500 hover:text-red-600 transition-colors">
               Déconnexion
             </button>
           </form>
@@ -90,9 +90,9 @@ export default async function HomePage() {
               name="context"
               required
               placeholder="Contexte pour l'IA (Ex: Droit français niveau Master, Biologie cellulaire...)" 
-              className="w-full rounded-md border border-zinc-300 p-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none bg-zinc-50 transition-all min-h-[80px]"
+              className="w-full rounded-md border border-zinc-300 p-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none transition-all min-h-[80px]"
             />
-            <button type="submit" className="rounded-md bg-zinc-900 px-6 py-2 w-auto text-sm font-medium text-white transition-colors hover:bg-zinc-800 self-start">
+            <button type="submit" className="rounded-md cursor-pointer bg-zinc-900 px-6 py-2 w-auto text-sm font-medium text-white transition-colors hover:bg-zinc-800 self-start">
               Créer la matière
             </button>
           </div>

@@ -1,31 +1,23 @@
-import { getAuth } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
 import QuizPlayer from './QuizPlayer'
+import { getQuiz } from '@/queries/quizzes.queries'
 
 export default async function QuizPage({ 
   params 
 }: { 
-  params: Promise<{ id: string, quizId: string }> 
+  params: Promise<{ chapterId: string, quizId: string }> 
 }) {
-  const { id, quizId } = await params
-  const { supabase, user } = await getAuth()
+  const { chapterId, quizId } = await params
+  const quiz = await getQuiz(quizId)
 
-  // Récupération du quiz spécifique
-  const { data: quiz } = await supabase
-    .from('quizzes')
-    .select('*, chapters(title)')
-    .eq('id', quizId)
-    .eq('user_id', user.id)
-    .single()
-
-  if (!quiz) redirect(`/chapitres/${id}`)
+  if (!quiz) redirect(`/chapitres/${chapterId}`)
 
   return (
     <div className="mx-auto max-w-2xl p-8">
       <QuizPlayer 
         quizData={quiz.quiz_data} 
         chapterTitle={quiz.chapters?.title} 
-        chapterId={id} 
+        chapterId={chapterId} 
       />
     </div>
   )

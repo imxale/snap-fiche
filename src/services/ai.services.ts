@@ -2,8 +2,46 @@ import { GoogleGenerativeAI } from '@google/generative-ai'
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
 
-// On peut définir le modèle ici une bonne fois pour toutes
-const MODEL_NAME = 'gemini-3-flash-preview'
+// Liste de cascade (Fallback). L'ordre est crucial : du préféré au dernier recours.
+// En me basant sur ton tableau de bord, on priorise le 3 Flash, puis le 2.5.
+const FALLBACK_MODELS = [
+  'gemini-3-flash',        // Le plus récent (tu peux remettre 'gemini-3-flash-preview' s'il est requis par ton compte)
+  'gemini-2.5-flash',      // Excellent backup, même vitesse, gère parfaitement l'OCR et le JSON
+]
+
+/**
+ * Fonction privée pour exécuter une requête avec bascule automatique en cas de quota atteint
+ */
+async function generateWithFallback(requestContents: any, generationConfig?: any) {
+  for (let i = 0; i < FALLBACK_MODELS.length; i++) {
+    const modelName = FALLBACK_MODELS[i]
+    
+    try {
+      const model = genAI.getGenerativeModel({ model: modelName, generationConfig })
+      return await model.generateContent(requestContents)
+      
+    } catch (error: any) {
+      // Détection d'une erreur de limite de taux (Rate Limit / Quota)
+      const isRateLimitError = 
+        error.status === 429 || 
+        error.message?.includes('429') || 
+        error.message?.toLowerCase().includes('quota') ||
+        error.message?.toLowerCase().includes('exhausted')
+
+      // Si l'erreur n'est PAS un problème de quota (ex: sécurité, prompt invalide) 
+      // OU si on vient d'échouer sur le tout dernier modèle de la liste
+      if (!isRateLimitError || i === FALLBACK_MODELS.length - 1) {
+        console.error(`[AI Service] Échec critique sur ${modelName} :`, error.message)
+        throw error 
+      }
+
+      // C'est une erreur 429, on avertit dans les logs du serveur et la boucle passe au modèle suivant
+      console.warn(`[AI Service] Quota saturé pour ${modelName}. Bascule automatique sur ${FALLBACK_MODELS[i + 1]}...`)
+    }
+  }
+  
+  throw new Error("Tous les modèles d'intelligence artificielle sont actuellement indisponibles.")
+}
 
 export const aiService = {
   /**
@@ -13,7 +51,6 @@ export const aiService = {
     const arrayBuffer = await fileData.arrayBuffer()
     const base64String = Buffer.from(arrayBuffer).toString('base64')
 
-    // On adapte dynamiquement le prompt selon le type de document
     const prompt = `
       Tu es un expert dans le domaine suivant : ${subjectContext}.
       Extrais absolument tout le texte de ce document manuscrit ou imprimé, qui est un(e) ${documentType}.
@@ -29,12 +66,14 @@ export const aiService = {
       - Si un mot est totalement illisible, mets [illisible] à la place.
     `
 
-    const model = genAI.getGenerativeModel({ model: MODEL_NAME })
-    const result = await model.generateContent([
+    // On prépare le tableau de données attendu par le SDK multimodal
+    const requestPayload = [
       prompt,
       { inlineData: { data: base64String, mimeType: fileType } }
-    ])
+    ]
 
+    // Appel via notre routeur intelligent
+    const result = await generateWithFallback(requestPayload)
     return result.response.text().trim()
   },
 
@@ -73,12 +112,8 @@ export const aiService = {
       ${combinedText}
     `
 
-    const model = genAI.getGenerativeModel({ 
-      model: MODEL_NAME,
-      generationConfig: { responseMimeType: "application/json" }
-    })
-    
-    const result = await model.generateContent(prompt)
+    // Appel textuel simple avec configuration JSON
+    const result = await generateWithFallback(prompt, { responseMimeType: "application/json" })
     return JSON.parse(result.response.text())
   },
 
@@ -120,12 +155,7 @@ export const aiService = {
       }
     `
 
-    const model = genAI.getGenerativeModel({ 
-      model: MODEL_NAME,
-      generationConfig: { responseMimeType: "application/json" }
-    })
-    
-    const result = await model.generateContent(prompt)
+    const result = await generateWithFallback(prompt, { responseMimeType: "application/json" })
     return JSON.parse(result.response.text())
   }
 }

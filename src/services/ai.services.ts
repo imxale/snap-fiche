@@ -5,7 +5,7 @@ const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
 // Liste de cascade (Fallback). L'ordre est crucial : du préféré au dernier recours.
 // En me basant sur ton tableau de bord, on priorise le 3 Flash, puis le 2.5.
 const FALLBACK_MODELS = [
-  'gemini-3-flash',        // Le plus récent (tu peux remettre 'gemini-3-flash-preview' s'il est requis par ton compte)
+  'gemini-3-flash-preview',        // Le plus récent (tu peux remettre 'gemini-3-flash-preview' s'il est requis par ton compte)
   'gemini-2.5-flash',      // Excellent backup, même vitesse, gère parfaitement l'OCR et le JSON
 ]
 

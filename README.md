@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Snap Fiche
 
-## Getting Started
+Application de révision : on photographie ses fiches de cours, manuscrites ou imprimées, et l'application en tire des quiz et des cas pratiques d'entraînement.
 
-First, run the development server:
+## Ce que fait l'application
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **Matières et chapitres** : chaque matière a un contexte (par exemple « droit des contrats »), transmis au modèle pour qu'il respecte le vocabulaire du domaine.
+- **Lecture des fiches (OCR)** : une photo de fiche est envoyée à Gemini, qui en extrait le texte sans le résumer. Les mots qu'il n'arrive pas à lire sont remplacés par `[illisible]` ; l'application le signale sur la fiche et l'utilisateur corrige le texte avant de s'en servir.
+- **Quiz** : à partir des fiches d'un chapitre, génération d'un QCM (nombre de questions au choix, questions Vrai/Faux en option), avec une explication pour chaque bonne réponse. La réponse du modèle est demandée en JSON.
+- **Cas pratiques** : lecture des cas pratiques photographiés, puis génération d'un nouveau cas à partir du cours et des exemples du chapitre.
+- **Bascule de modèle** : si le quota d'un modèle Gemini est atteint (erreur 429), la requête est rejouée sur le modèle suivant de la liste.
+
+## Stack
+
+| | |
+|---|---|
+| Front et serveur | Next.js 16 (App Router, Server Actions), React 19, TypeScript, Tailwind CSS 4 |
+| Données | Supabase : PostgreSQL, authentification, stockage des images, politiques RLS par utilisateur |
+| IA | Gemini (`@google/generative-ai`) pour l'OCR et la génération |
+| Déploiement | Vercel |
+
+```
+src/
+  actions/     Server Actions (fiches, quiz, cas pratiques, matières, profil, auth)
+  queries/     lectures en base
+  services/    appels à Gemini (OCR, quiz, cas pratiques, bascule de modèle)
+  app/         pages : matières, chapitres, quiz, profil, connexion
+supabase/
+  migrations/  schéma, politiques RLS, stockage, profils
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Lancer en local
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Prérequis : Node 20+, pnpm, un projet Supabase et une clé Gemini.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+pnpm install
+pnpm dev
+```
 
-## Learn More
+Variables d'environnement (`.env.local`) :
 
-To learn more about Next.js, take a look at the following resources:
+```
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY=
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+GEMINI_API_KEY=
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Les migrations du dossier `supabase/migrations` s'appliquent avec la CLI Supabase (`supabase db push`).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Limites
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Le JSON renvoyé par le modèle n'est pas validé par un schéma : s'il est mal formé, le quiz s'affiche en erreur.
+- Pas de tests automatisés.

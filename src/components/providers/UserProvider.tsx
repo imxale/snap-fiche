@@ -41,7 +41,7 @@ export function UserProvider({
   )
 }
 
-// Notre Hook personnalisé (l'outil que tu vas utiliser partout)
+// Hook d'accès à l'utilisateur courant (peut être null)
 export const useUser = () => {
   const context = useContext(UserContext)
   if (context === undefined) {
@@ -50,8 +50,7 @@ export const useUser = () => {
   return context
 }
 
-// 🚪 PORTE 2 : Le Hook strict (Pour tes pages privées)
-// Il agit comme un vigile TypeScript. Si tu l'utilises, il force le type "User" (non-null).
+// Hook strict pour les pages privées : garantit un utilisateur non null au typage.
 export const useRequireUser = () => {
   const context = useContext(UserContext)
   
@@ -59,7 +58,7 @@ export const useRequireUser = () => {
     throw new Error('useRequireUser doit être utilisé dans un UserProvider')
   }
   
-  // Le filet de sécurité au cas où tu l'utilises mal par accident
+  // Sécurité si le hook est appelé sur une page publique
   if (!context.user) {
     throw new Error('useRequireUser a été appelé sur une page où l\'utilisateur n\'est pas connecté.')
   }

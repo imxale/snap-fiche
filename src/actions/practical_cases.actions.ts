@@ -21,9 +21,9 @@ export async function extractPracticalCaseText(caseId: string) {
   const chapterData = pCase.chapters as any
   const subjectContext = chapterData?.subjects?.context || "domaine académique général"
 
-  // 2. Téléchargement de l'image (attention au bucket, as-tu le même ou un nouveau ?)
+  // 2. Téléchargement de l'image (bucket dédié aux cas pratiques)
   const { data: fileData, error: downloadError } = await supabase.storage
-    .from('cases_images') // Je te conseille un bucket séparé ou un dossier spécifique
+    .from('cases_images')
     .download(pCase.image_path)
 
   if (downloadError) throw new Error("Impossible de récupérer l'image")
@@ -104,9 +104,6 @@ export async function generateAI_Case(chapterId: string) {
   return { success: true }
 }
 
-// (N'oublie pas les imports en haut du fichier si tu ne les as pas déjà)
-// import { getAuth } from '@/utils/supabase/server'
-// import { revalidatePath } from 'next/cache'
 
 export async function uploadPracticalCase(chapterId: string, formData: FormData) {
   const { supabase, user } = await getAuth()

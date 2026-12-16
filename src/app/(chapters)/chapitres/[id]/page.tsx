@@ -2,7 +2,7 @@ import { getAuth } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 
-// Composants (assure-toi que les chemins sont bons)
+// Composants
 import ChapterHeader from './ChapterHeader'
 import UploadForm from './UploadForm'
 import FlashcardItem from './FlashcardItem'

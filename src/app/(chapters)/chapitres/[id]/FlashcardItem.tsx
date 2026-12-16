@@ -33,8 +33,7 @@ export default function FlashcardItem({ fiche }: { fiche: any }) {
       // 2. On appelle directement la fonction serveur comme une fonction classique
       await extractFlashcardText(fiche.id)
       
-      // Note : pas besoin de router.refresh() ici car ton action serveur 
-      // utilise déjà revalidatePath() qui met à jour l'UI automatiquement.
+      // Pas besoin de router.refresh() : l'action serveur appelle déjà revalidatePath().
     } catch (err: any) {
       // L'erreur lancée dans l'action (ex: throw new Error("Fiche introuvable")) sera attrapée ici
       setError(err.message)

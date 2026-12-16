@@ -39,7 +39,7 @@ export async function extractFlashcardText(flashcardId: string) {
   if (updateError) throw new Error("Erreur lors de la sauvegarde du texte")
 
   // Rafraîchissement des données côté client
-  revalidatePath(`/chapitres/${flashcard.chapter_id}`) // Adapte le chemin selon ton routage
+  revalidatePath(`/chapitres/${flashcard.chapter_id}`)
   
   return { success: true }
 }
